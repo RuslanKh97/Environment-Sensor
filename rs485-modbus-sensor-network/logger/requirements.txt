@@ -1,0 +1,2 @@
+# logger.py uses the paho-mqtt 1.x Client() API
+paho-mqtt>=1.6,<2.0

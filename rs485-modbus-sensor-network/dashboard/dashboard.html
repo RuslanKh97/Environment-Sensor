@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Master RS485 Monitor</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mqtt/4.3.7/mqtt.min.js"></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #263238; color: white; padding: 20px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-bottom: 30px; }
+        .card { background: #37474f; padding: 20px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); border-left: 8px solid #546e7a; }
+        .node-sht { border-left-color: #03a9f4; }
+        .node-rain { border-left-color: #4caf50; }
+        .node-bme { border-left-color: #ff9800; }
+        h3 { margin-top: 0; color: #cfd8dc; }
+        .val { font-size: 1.4em; font-weight: bold; margin: 10px 0; }
+        .unit { font-size: 0.6em; color: #90a4ae; margin-left: 5px; }
+        table { width: 100%; border-collapse: collapse; background: #37474f; border-radius: 8px; overflow: hidden; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #455a64; }
+        th { background: #455a64; color: #90a4ae; text-transform: uppercase; font-size: 0.8em; }
+        .online { color: #81c784; }
+        .offline { color: #e57373; }
+        .warn { background: #5d4037 !important; }
+    </style>
+</head>
+<body>
+
+    <h1 style="text-align:center">Sensors Live: <span id="uptime">0</span>s <small style="font-size: 0.4em;">Uptime</small></h1>
+
+    <div class="grid">
+        <div class="card node-sht">
+            <h3>Node 1: SHT31 (Air)</h3>
+            <div id="data-1">Waiting...</div>
+        </div>
+        <div class="card node-rain">
+            <h3>Node 2: Rain & Soil</h3>
+            <div id="data-2">Waiting...</div>
+        </div>
+        <div class="card node-bme">
+            <h3>Node 3: BME280 (Climate)</h3>
+            <div id="data-3">Waiting...</div>
+        </div>
+        <div class="card node-sht">
+            <h3>Node 4: SHT31 (Air)</h3>
+            <div id="data-4">Waiting...</div>
+        </div>
+    </div>
+
+    <table>
+        <thead>
+            <tr><th>Node ID</th><th>Connection</th><th>Total Misses</th><th>Row Misses</th></tr>
+        </thead>
+        <tbody id="health-table">
+            <tr id="row-1"><td>1 - SHT</td><td class="stat">-</td><td class="total">0</td><td class="miss">0</td></tr>
+            <tr id="row-2"><td>2 - Rain</td><td class="stat">-</td><td class="total">0</td><td class="miss">0</td></tr>
+            <tr id="row-3"><td>3 - BME</td><td class="stat">-</td><td class="total">0</td><td class="miss">0</td></tr>
+            <tr id="row-4"><td>4 - SHT</td><td class="stat">-</td><td class="total">0</td><td class="miss">0</td></tr>
+        </tbody>
+    </table>
+
+    <script>
+        // Update this IP to your PC running Mosquitto
+        const client = mqtt.connect('ws://YOUR_BROKER_IP:9001');
+
+        client.on('connect', () => {
+            console.log("Connected to MQTT via WebSockets");
+            client.subscribe('esp/slave/data');
+            client.subscribe('esp/master/status');
+        });
+
+        client.on('message', (topic, message) => {
+            const data = JSON.parse(message.toString());
+
+            if (topic === 'esp/slave/data') {
+                const id = data.deviceID;
+                let target = document.getElementById(`data-${id}`);
+                
+                if (id === 1 || id === 4) {
+                    target.innerHTML = `<div class="val">${data.temp}<span class="unit">°C</span></div>
+                                        <div class="val">${data.hum}<span class="unit">% RH</span></div>`;
+                } 
+                else if (id === 2) {
+                    let r = data.rainMoisture || data.rain || 0;
+                    let s = data.soilMoisture || data.soil || 0;
+                    let status = data.isRaining ? "⚠️ RAINING" : "☀️ DRY";
+                    target.innerHTML = `<div class="val">${r}<span class="unit">% Rain</span></div>
+                                        <div class="val">${s}<span class="unit">% Soil</span></div>
+                                        <div style="margin-top:10px; font-weight:bold">${status}</div>`;
+                } 
+                else if (id === 3) {
+                    let p = data.pressure || data.press || 0;
+                    target.innerHTML = `<div class="val">${data.temp}<span class="unit">°C</span></div>
+                                        <div class="val">${data.hum}<span class="unit">% RH</span></div>
+                                        <div class="val">${p}<span class="unit">hPa</span></div>`;
+                }
+            }
+
+            if (topic === 'esp/master/status') {
+                document.getElementById("uptime").innerText = data.masterUptime;
+                data.nodes.forEach(node => {
+                    let tr = document.getElementById(`row-${node.id}`);
+                    if(tr) {
+                        tr.querySelector(".stat").innerText = node.online ? "● ONLINE" : "○ OFFLINE";
+                        tr.querySelector(".stat").className = node.online ? "stat online" : "stat offline";
+                        tr.querySelector(".total").innerText = node.totalMiss;
+                        tr.querySelector(".miss").innerText = node.rowMiss;
+                        tr.className = node.rowMiss > 0 ? "warn" : "";
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
