@@ -7,11 +7,11 @@ Four sensor nodes measure temperature, humidity, pressure, soil moisture and rai
 
 ## The problem
 
-> ✏️ **Placeholder for Ruslan:** two or three sentences on what you wanted to monitor and why reliability mattered.
+I wanted to monitor temperature, humidity, pressure, soil moisture and rain at several points, and keep a record I could trust. Readings had to keep arriving for days without anyone resetting a board, so missed replies, reconnects and frozen nodes all had to be handled by the system itself.
 
 This is the fifth version of the system. Earlier versions sent readings over ESP-NOW and then over Wi-Fi (see [How it evolved](#how-it-evolved)). This version moves the sensor data onto a wired RS485 bus and keeps Wi-Fi only for the link from the master to the PC.
 
-> ✏️ **Placeholder for Ruslan:** one line on why you moved from Wi-Fi to RS485.
+With Wi-Fi, nodes dropped out and readings went missing, so I moved the sensor data to a wired RS485 bus, which keeps working over longer cables and in electrical noise enviroment.
 
 ## How it works
 
