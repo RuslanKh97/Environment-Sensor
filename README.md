@@ -2,7 +2,7 @@
 
 Hardware and firmware projects by Ruslan Khabsa: sensor nodes, industrial protocols and the scripts that collect their data.
 
-> ✏️ **Placeholder for Ruslan:** a short intro (background, what you like building) and how to reach you.
+I'm an electronics and telecommunications engineer. By day I find and fix faults on live electrical, HVAC and water-feature systems; in my own time I build sensor networks, firmware and Python tools, and test them until they run reliably. 
 
 ## Projects
 
