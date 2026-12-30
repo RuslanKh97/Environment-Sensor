@@ -1,0 +1,14 @@
+secrets.h
+*.csv
+SensorLogs/
+__pycache__/
+*.pyc
+.venv/
+venv/
+build/
+.pio/
+*.bin
+*.elf
+.DS_Store
+Thumbs.db
+.vscode/
